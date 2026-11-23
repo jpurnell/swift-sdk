@@ -12,6 +12,8 @@ nothing here is tagged, and consumers reach it by path.
 
 ### Fixed — the HTTP client handshake
 
+Released as fork tag `fork/2026.07.28-2` (SwiftPM version `2026.7.29`; the MCP revision is still `2026-07-28`).
+
 - **A default `Client` over a default `HTTPClientTransport` can connect to a conforming
   `2026-07-28` server.** It could not: the transport defaulted `protocolVersion` to
   `Version.latest` (`2026-07-28`; its documentation said `2025-11-25`) and stamped
