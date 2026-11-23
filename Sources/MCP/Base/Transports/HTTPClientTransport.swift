@@ -103,7 +103,7 @@ public actor HTTPClientTransport: Transport {
     ///   - configuration: URLSession configuration to use for HTTP requests
     ///   - streaming: Whether to enable SSE streaming mode (default: true)
     ///   - sseInitializationTimeout: Maximum time to wait for session ID before proceeding with SSE (default: 10 seconds)
-    ///   - protocolVersion: The MCP protocol version to use (default: "2025-11-25")
+    ///   - protocolVersion: The MCP protocol version to use (default: ``Version/latestWithHandshake``, "2025-11-25")
     ///   - authorizer: Optional ``HTTPClientAuthorizer`` for automatic Bearer token acquisition and retries.
     ///   - requestModifier: Optional closure to customize requests before they are sent (default: no modification)
     ///   - logger: Optional logger instance for transport events
@@ -112,7 +112,7 @@ public actor HTTPClientTransport: Transport {
         configuration: URLSessionConfiguration = .default,
         streaming: Bool = true,
         sseInitializationTimeout: TimeInterval = 10,
-        protocolVersion: String = Version.latest,
+        protocolVersion: String = Version.latestWithHandshake,
         authorizer: (any HTTPClientAuthorizer)? = nil,
         requestModifier: @escaping (URLRequest) -> URLRequest = { $0 },
         logger: Logger? = nil
@@ -134,7 +134,7 @@ public actor HTTPClientTransport: Transport {
         session: URLSession,
         streaming: Bool = false,
         sseInitializationTimeout: TimeInterval = 10,
-        protocolVersion: String = Version.latest,
+        protocolVersion: String = Version.latestWithHandshake,
         authorizer: (any HTTPClientAuthorizer)? = nil,
         requestModifier: @escaping (URLRequest) -> URLRequest = { $0 },
         logger: Logger? = nil
@@ -214,6 +214,8 @@ public actor HTTPClientTransport: Transport {
     }
 
     /// Updates the protocol version used for `MCP-Protocol-Version` headers on subsequent requests.
+    ///
+    /// ``Client`` calls this after `initialize` with the version the server negotiated.
     public func updateNegotiatedProtocolVersion(_ version: String) {
         self.protocolVersion = version
     }

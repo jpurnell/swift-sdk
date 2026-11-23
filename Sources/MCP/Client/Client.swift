@@ -656,9 +656,20 @@ public actor Client {
 
     /// Internal initialization implementation
     private func _initialize() async throws -> Initialize.Result {
+        // `initialize` was removed in 2026-07-28, so the handshake is performed as the newest
+        // revision that has one. A transport configured with a newer revision would otherwise
+        // tag the handshake with a header that contradicts it, and a conforming 2026-07-28
+        // server refuses that (404, -32601).
+        if let httpTransport = connection as? HTTPClientTransport,
+            let configured = await httpTransport.protocolVersion,
+            configured > Version.latestWithHandshake
+        {
+            await httpTransport.updateNegotiatedProtocolVersion(Version.latestWithHandshake)
+        }
+
         let request = Initialize.request(
             .init(
-                protocolVersion: Version.latest,
+                protocolVersion: Version.latestWithHandshake,
                 capabilities: capabilities,
                 clientInfo: clientInfo
             ))

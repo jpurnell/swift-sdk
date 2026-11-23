@@ -73,7 +73,7 @@ import Testing
     // MARK: - Helper Methods
 
     extension URLRequest {
-        fileprivate func readBody() -> Data? {
+        func readBody() -> Data? {
             if let httpBodyData = self.httpBody {
                 return httpBodyData
             }

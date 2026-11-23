@@ -15,6 +15,15 @@ public enum Version {
     /// `VersioningTests` pins both that and membership.
     public static let latest = "2026-07-28"
 
+    /// The newest protocol version that still has an `initialize` handshake.
+    ///
+    /// Revision `2026-07-28` removed `initialize` and `notifications/initialized`: a request of
+    /// that revision declares its own version and capabilities instead. A client that performs
+    /// the handshake therefore must not declare ``latest`` — it would be sending a request that
+    /// names a revision in which the request does not exist. It declares this revision, and
+    /// continues at whichever version the server negotiates.
+    public static let latestWithHandshake = "2025-11-25"
+
     /// All protocol versions supported by this implementation, ordered from newest to oldest.
     public static let supported: Set<String> = [
         latest,

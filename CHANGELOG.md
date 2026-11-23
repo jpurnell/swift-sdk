@@ -10,6 +10,27 @@ nothing here is tagged, and consumers reach it by path.
 
 ## [Unreleased] — `integration/mcp-2026-07-28`
 
+### Fixed — the HTTP client handshake
+
+- **A default `Client` over a default `HTTPClientTransport` can connect to a conforming
+  `2026-07-28` server.** It could not: the transport defaulted `protocolVersion` to
+  `Version.latest` (`2026-07-28`; its documentation said `2025-11-25`) and stamped
+  `MCP-Protocol-Version` on every request, and `Client.connect` always opened with `initialize`
+  declaring `Version.latest`. `2026-07-28` removed `initialize`, so that opening named a revision
+  in which it does not exist, and a conforming server refuses it (HTTP 404, JSON-RPC `-32601`).
+  The handshake is now performed as the newest revision that has one, and later requests carry
+  whichever version the server negotiated.
+  - **Added `Version.latestWithHandshake`** (`2025-11-25`). `Version.latest` and
+    `Version.supported` are unchanged.
+  - `HTTPClientTransport.init(protocolVersion:)` now defaults to `Version.latestWithHandshake`,
+    which is what its documentation already said.
+  - `Client` declares `Version.latestWithHandshake` in `initialize`, and lowers an HTTP
+    transport explicitly configured with a newer revision to it for the handshake. An older
+    explicit choice (`2024-11-05`) is left alone.
+  - Behaviour change: an in-process `Client`/`Server` handshake now negotiates `2025-11-25`, not
+    `2026-07-28`. A `2026-07-28` client mode (`server/discover`, per-request `_meta`) is not part
+    of this change; `Client` remains a handshake client.
+
 ### Added — MCP `2026-07-28`
 
 - **`server/discover`** and per-request protocol carriage in `_meta` (SEP-2575), the pair that
